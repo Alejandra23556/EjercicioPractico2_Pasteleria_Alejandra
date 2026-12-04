@@ -37,16 +37,9 @@ build/
 .env.*
 !.env.example
 /src/main/resources/application-local.properties
-/src/main/resources/application.properties
 
 # Archivos de macOS
 .DS_Store
-
-# Archivos compilados
-/target/
-
-# Configuracion privada de NetBeans
-/nbproject/private/
 
 # Archivos de registro
 *.log
