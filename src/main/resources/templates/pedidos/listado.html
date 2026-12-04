@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragmentos/plantilla :: head('Mis pedidos')}"></head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+
+    <main sec:authorize="hasRole('CLIENTE')">
+
+        <h2>Mis pedidos</h2>
+
+        <p style="text-align: center;">
+            Consulta el historial de tus compras
+            realizadas en Dulce Antojo.
+        </p>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- TOTAL DE PEDIDOS -->
+
+        <div style="display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin: 20px 0;">
+
+            <p>
+                Total de pedidos:
+                <strong th:text="${totalPedidos}">0</strong>
+            </p>
+
+            <a th:href="@{/postres/catalogo}"
+               class="boton guardar">
+
+                Realizar nueva compra
+
+            </a>
+
+        </div>
+
+        <!-- SIN PEDIDOS -->
+
+        <div th:if="${#lists.isEmpty(pedidos)}"
+             class="formulario"
+             style="text-align: center;
+                    padding: 40px;">
+
+            <h3>Todavía no tienes pedidos</h3>
+
+            <p>
+                Explora nuestro catálogo y realiza
+                tu primera compra.
+            </p>
+
+            <a th:href="@{/postres/catalogo}"
+               class="boton guardar">
+
+                Ver catálogo
+
+            </a>
+
+        </div>
+
+        <!-- HISTORIAL DE PEDIDOS -->
+
+        <div th:unless="${#lists.isEmpty(pedidos)}"
+             style="overflow-x: auto;">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Número de pedido</th>
+                        <th>Fecha</th>
+                        <th>Subtotal</th>
+                        <th>Impuesto</th>
+                        <th>Envío</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="pedido : ${pedidos}">
+
+                        <!-- NUMERO DE PEDIDO -->
+
+                        <td>
+
+                            <strong th:text="${'#' + pedido.idPedido}">
+                            </strong>
+
+                        </td>
+
+                        <!-- FECHA -->
+
+                        <td th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}">
+                        </td>
+
+                        <!-- SUBTOTAL -->
+
+                        <td th:text="${'₡' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">
+                        </td>
+
+                        <!-- IMPUESTO -->
+
+                        <td th:text="${'₡' + #numbers.formatDecimal(pedido.impuesto, 1, 'POINT', 2, 'COMMA')}">
+                        </td>
+
+                        <!-- ENVIO -->
+
+                        <td th:text="${'₡' + #numbers.formatDecimal(pedido.envio, 1, 'POINT', 2, 'COMMA')}">
+                        </td>
+
+                        <!-- TOTAL -->
+
+                        <td>
+
+                            <strong th:text="${'₡' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}"
+                                    style="color: #388e3c;">
+                            </strong>
+
+                        </td>
+
+                        <!-- ESTADO DEL PEDIDO -->
+
+                        <td>
+
+                            <span th:if="${pedido.estado.name() == 'Activo'}"
+                                  style="background: #fff3cd;
+                                         color: #856404;
+                                         padding: 6px 10px;
+                                         border-radius: 5px;">
+
+                                Activo
+
+                            </span>
+
+                            <span th:if="${pedido.estado.name() == 'Pagado'}"
+                                  style="background: #d4edda;
+                                         color: #155724;
+                                         padding: 6px 10px;
+                                         border-radius: 5px;">
+
+                                Pagado
+
+                            </span>
+
+                            <span th:if="${pedido.estado.name() == 'Anulado'}"
+                                  style="background: #f8d7da;
+                                         color: #721c24;
+                                         padding: 6px 10px;
+                                         border-radius: 5px;">
+
+                                Anulado
+
+                            </span>
+
+                        </td>
+
+                        <!-- CONSULTAR DETALLE -->
+
+                        <td>
+
+                            <a th:href="@{/pedidos/mis-pedidos/{id}(id=${pedido.idPedido})}"
+                               class="boton editar">
+
+                                Ver detalle
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- VOLVER AL INICIO -->
+
+        <div style="margin-top: 25px;">
+
+            <a th:href="@{/}"
+               class="boton cancelar">
+
+                Volver al inicio
+
+            </a>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+
+</body>
+
+</html>

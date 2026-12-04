@@ -1,354 +1,642 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:fragment="head(titulo)">
+    <!-- FRAGMENTO HEAD -->
 
-    <meta charset="UTF-8">
+    <head th:fragment="head(titulo)">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+        <meta charset="UTF-8">
 
-    <title th:text="${titulo} + ' - Dulce Antojo'">
-        Dulce Antojo
-    </title>
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1.0">
 
-    <style>
+        <title th:text="${titulo} + ' - Dulce Antojo'">
+            Dulce Antojo
+        </title>
 
-        * {
-            box-sizing: border-box;
-        }
+        <!-- BOOTSTRAP CSS -->
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #fff5ee;
-            color: #5d4037;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
+        <link rel="stylesheet"
+              th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
 
-        /* ENCABEZADO */
+        <!-- BOOTSTRAP ICONS -->
 
-        header {
-            background-color: #e8a0a6;
-            text-align: center;
-            padding: 30px 20px;
-        }
+        <link rel="stylesheet"
+              th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.css}">
 
-        header h1 {
-            margin: 0;
-            font-size: 36px;
-        }
+        <!-- BOOTSTRAP JAVASCRIPT -->
 
-        header p {
-            margin: 10px 0 0;
-        }
+        <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"
+                defer></script>
 
-        /* MENU DE NAVEGACION */
+        <!-- ESTILOS PERSONALIZADOS -->
 
-        nav {
-            background-color: #5d4037;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            padding: 15px;
-            gap: 20px;
-        }
+        <style>
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            padding: 8px 12px;
-            border-radius: 5px;
-        }
+            :root {
+                --color-principal: #e8a0a6;
+                --color-secundario: #5d4037;
+                --color-fondo: #fff5ee;
+            }
 
-        nav a:hover {
-            background-color: #e8a0a6;
-            color: #5d4037;
-        }
+            * {
+                box-sizing: border-box;
+            }
 
-        /* CONTENIDO PRINCIPAL */
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background-color: var(--color-fondo);
+                color: var(--color-secundario);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
 
-        main {
-            width: 90%;
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 20px;
-            flex: 1;
-        }
-
-        h2 {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        /* FORMULARIOS */
-
-        .formulario {
-            background-color: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.10);
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        input[type="text"],
-        input[type="number"],
-        input[type="email"],
-        input[type="password"],
-        select,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            border: 1px solid #cccccc;
-            border-radius: 6px;
-            font-family: Arial, sans-serif;
-            font-size: 15px;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: 2px solid #e8a0a6;
-            border-color: #e8a0a6;
-        }
-
-        .checkbox {
-            margin-bottom: 20px;
-        }
-
-        .checkbox input {
-            margin-right: 8px;
-        }
-
-        /* BOTONES */
-
-        button,
-        .boton {
-            display: inline-block;
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            margin: 3px;
-        }
-
-        button:hover,
-        .boton:hover {
-            opacity: 0.85;
-        }
-
-        .guardar {
-            background-color: #388e3c;
-        }
-
-        .editar {
-            background-color: #b7791f;
-        }
-
-        .eliminar {
-            background-color: #c62828;
-        }
-
-        .cancelar {
-            background-color: #757575;
-        }
-
-        /* TABLAS */
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: white;
-            margin-top: 20px;
-            margin-bottom: 20px;
-        }
-
-        th {
-            background-color: #5d4037;
-            color: white;
-            padding: 12px;
-            text-align: left;
-        }
-
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #dddddd;
-        }
-
-        tbody tr:hover {
-            background-color: #fff0f3;
-        }
-
-        td form {
-            display: inline-block;
-            margin: 0;
-        }
-
-        /* ESTADOS */
-
-        .activo {
-            color: #388e3c;
-            font-weight: bold;
-        }
-
-        .inactivo {
-            color: #c62828;
-            font-weight: bold;
-        }
-
-        /* MENSAJES */
-
-        .exito {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-
-        .error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-
-        /* PIE DE PAGINA */
-
-        footer {
-            background-color: #e8a0a6;
-            text-align: center;
-            padding: 20px;
-            margin-top: auto;
-        }
-
-        footer p {
-            margin: 5px 0;
-        }
-
-        /* DISPOSITIVOS MOVILES */
-
-        @media (max-width: 600px) {
+            header {
+                background-color: var(--color-principal);
+                text-align: center;
+                padding: 25px 15px;
+            }
 
             header h1 {
-                font-size: 28px;
+                margin: 0;
+                font-size: 36px;
+                font-weight: bold;
+            }
+
+            header p {
+                margin: 10px 0 0;
             }
 
             nav {
-                gap: 5px;
+                background-color: var(--color-secundario);
+                padding: 12px 20px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
             }
 
             nav a {
-                font-size: 13px;
+                color: white;
+                text-decoration: none;
+                padding: 10px 12px;
+                border-radius: 5px;
+                transition: background-color 0.2s;
             }
 
-            main {
-                width: 95%;
+            nav a:hover {
+                color: white;
+                background-color: #795548;
+            }
+
+            nav form {
+                margin: 0;
+            }
+
+            .usuario-menu {
+                color: #ffe4e1;
+                font-weight: bold;
                 padding: 10px;
             }
 
+            main {
+                width: 90%;
+                max-width: 1100px;
+                margin: 30px auto;
+                padding: 20px;
+                flex: 1;
+            }
+
+            h2 {
+                text-align: center;
+                margin-bottom: 25px;
+                font-weight: bold;
+            }
+
+            h3 {
+                color: var(--color-secundario);
+            }
+
             .formulario {
-                padding: 15px;
+                background-color: white;
+                padding: 25px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             }
 
-            th,
+            label {
+                display: block;
+                font-weight: bold;
+                margin-bottom: 8px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            input[type="email"],
+            input[type="password"],
+            select,
+            textarea {
+                width: 100%;
+                padding: 12px;
+                margin-bottom: 20px;
+                border: 1px solid #d7ccc8;
+                border-radius: 6px;
+                font-size: 15px;
+                font-family: inherit;
+            }
+
+            input:focus,
+            select:focus,
+            textarea:focus {
+                outline: 2px solid var(--color-principal);
+                border-color: var(--color-principal);
+            }
+
+            textarea {
+                resize: vertical;
+                min-height: 90px;
+            }
+
+            .checkbox {
+                margin-bottom: 20px;
+            }
+
+            input[type="checkbox"] {
+                width: auto;
+                margin-right: 8px;
+            }
+
+            /* BOTONES EXISTENTES */
+
+            .boton,
+            button:not(.btn):not(.btn-close):not(.navbar-toggler) {
+                display: inline-block;
+                padding: 10px 16px;
+                border: none;
+                border-radius: 6px;
+                color: white;
+                background-color: #795548;
+                font-size: 14px;
+                font-family: inherit;
+                text-decoration: none;
+                text-align: center;
+                cursor: pointer;
+                transition: opacity 0.2s;
+            }
+
+            .boton:hover {
+                color: white;
+                opacity: 0.85;
+            }
+
+            button:disabled {
+                cursor: not-allowed;
+                opacity: 0.7;
+            }
+
+            .boton.guardar,
+            button.guardar {
+                background-color: #388e3c;
+            }
+
+            .boton.editar,
+            button.editar {
+                background-color: #b7791f;
+            }
+
+            .boton.eliminar,
+            button.eliminar {
+                background-color: #c62828;
+            }
+
+            .boton.cancelar,
+            button.cancelar {
+                background-color: #757575;
+            }
+
+            /* TABLAS */
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                background-color: white;
+                margin-top: 15px;
+                margin-bottom: 20px;
+            }
+
+            th {
+                background-color: var(--color-secundario);
+                color: white;
+                padding: 12px;
+                text-align: left;
+            }
+
             td {
-                padding: 8px;
-                font-size: 13px;
+                padding: 12px;
+                border-bottom: 1px solid #efebe9;
+                vertical-align: middle;
             }
-        }
 
-    </style>
+            tbody tr:hover {
+                background-color: #fff8f5;
+            }
 
-</head>
+            td form {
+                margin: 0;
+            }
 
-<body>
+            .activo {
+                color: #388e3c;
+                font-weight: bold;
+            }
 
-    <!-- FRAGMENTO DEL ENCABEZADO -->
+            .inactivo {
+                color: #c62828;
+                font-weight: bold;
+            }
+
+            /* MENSAJES EXISTENTES */
+
+            .exito {
+                background-color: #d4edda;
+                color: #155724;
+                border: 1px solid #c3e6cb;
+                padding: 14px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+            }
+
+            .error {
+                background-color: #f8d7da;
+                color: #721c24;
+                border: 1px solid #f5c6cb;
+                padding: 14px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+            }
+
+            /* MODALES BOOTSTRAP */
+
+            .modal-content {
+                border: none;
+                border-radius: 12px;
+                overflow: hidden;
+                color: var(--color-secundario);
+            }
+
+            .modal-header {
+                background-color: var(--color-principal);
+                color: var(--color-secundario);
+            }
+
+            .modal-title {
+                font-weight: bold;
+            }
+
+            .modal-body {
+                padding: 25px;
+            }
+
+            .modal-footer {
+                background-color: #fff8f5;
+            }
+
+            /* DIALOGOS ANTERIORES */
+
+            dialog {
+                border: none;
+                border-radius: 12px;
+                padding: 25px;
+                color: var(--color-secundario);
+                max-width: 450px;
+                width: 90%;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            }
+
+            dialog::backdrop {
+                background-color: rgba(0, 0, 0, 0.5);
+            }
+
+            /* PIE DE PAGINA */
+
+            footer {
+                background-color: var(--color-principal);
+                color: var(--color-secundario);
+                text-align: center;
+                padding: 20px;
+                margin-top: auto;
+            }
+
+            footer p {
+                margin: 5px 0;
+            }
+
+            /* DISPOSITIVOS MOVILES */
+
+            @media (max-width: 768px) {
+
+                main {
+                    width: 96%;
+                    padding: 10px;
+                }
+
+                nav {
+                    gap: 5px;
+                    padding: 10px;
+                }
+
+                nav a {
+                    font-size: 13px;
+                    padding: 8px;
+                }
+
+                header h1 {
+                    font-size: 28px;
+                }
+
+                .formulario {
+                    padding: 15px;
+                }
+
+                th,
+                td {
+                    padding: 8px;
+                    font-size: 13px;
+                }
+            }
+
+            /* IMPRESION DE PEDIDOS */
+
+            @media print {
+
+                nav,
+                button,
+                .boton,
+                footer {
+                    display: none !important;
+                }
+
+                body {
+                    background-color: white;
+                }
+
+                main {
+                    width: 100%;
+                    max-width: none;
+                    margin: 0;
+                }
+
+                .formulario {
+                    box-shadow: none;
+                }
+            }
+
+        </style>
+
+    </head>
+
+    <!-- FRAGMENTO ENCABEZADO -->
 
     <header th:fragment="encabezado">
 
-        <h1>Dulce Antojo</h1>
+        <h1>
+
+            <i class="bi bi-cake2-fill"
+               aria-hidden="true"></i>
+
+            Dulce Antojo
+
+        </h1>
 
         <p>Endulzamos tus mejores momentos</p>
 
     </header>
 
-    <!-- FRAGMENTO DEL MENU -->
+    <!-- FRAGMENTO MENU -->
 
     <nav th:fragment="menu">
 
+        <!-- OPCIONES PUBLICAS -->
+
         <a th:href="@{/}">
+
+            <i class="bi bi-house-door"
+               aria-hidden="true"></i>
+
             Inicio
+
         </a>
 
         <a th:href="@{/postres/catalogo}">
+
+            <i class="bi bi-shop"
+               aria-hidden="true"></i>
+
             Catálogo
+
         </a>
 
-        <a th:href="@{/postres/listado}">
+        <a th:href="@{/consultas/postres}">
+
+            <i class="bi bi-search"
+               aria-hidden="true"></i>
+
+            Consultas
+
+        </a>
+
+        <!-- OPCIONES ADMINISTRADOR -->
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/postres/listado}">
+
+            <i class="bi bi-cake2"
+               aria-hidden="true"></i>
+
             Administrar postres
+
         </a>
 
-        <a th:href="@{/categorias/listado}">
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/categorias/listado}">
+
+            <i class="bi bi-tags"
+               aria-hidden="true"></i>
+
             Administrar categorías
+
         </a>
 
-        <a th:href="@{/reportes/ventas}">
-            Reportes
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/usuarios/listado}">
+
+            <i class="bi bi-people"
+               aria-hidden="true"></i>
+
+            Usuarios
+
         </a>
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/parametros/listado}">
+
+            <i class="bi bi-gear"
+               aria-hidden="true"></i>
+
+            Parámetros
+
+        </a>
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/consultas/reporte}">
+
+            <i class="bi bi-bar-chart"
+               aria-hidden="true"></i>
+
+            Reportes
+
+        </a>
+
+        <!-- OPCIONES CLIENTE -->
+
+        <a sec:authorize="hasRole('CLIENTE')"
+           th:href="@{/carrito/listado}">
+
+            <i class="bi bi-cart3"
+               aria-hidden="true"></i>
+
+            Carrito
+
+        </a>
+
+        <a sec:authorize="hasRole('CLIENTE')"
+           th:href="@{/pedidos/mis-pedidos}">
+
+            <i class="bi bi-receipt"
+               aria-hidden="true"></i>
+
+            Mis pedidos
+
+        </a>
+
+        <!-- USUARIO NO AUTENTICADO -->
+
+        <a sec:authorize="isAnonymous()"
+           th:href="@{/login}">
+
+            <i class="bi bi-box-arrow-in-right"
+               aria-hidden="true"></i>
+
+            Iniciar sesión
+
+        </a>
+
+        <a sec:authorize="isAnonymous()"
+           th:href="@{/registro}">
+
+            <i class="bi bi-person-plus"
+               aria-hidden="true"></i>
+
+            Registrarse
+
+        </a>
+
+        <!-- USUARIO AUTENTICADO -->
+
+        <span sec:authorize="isAuthenticated()"
+              class="usuario-menu">
+
+            <i class="bi bi-person-circle"
+               aria-hidden="true"></i>
+
+            Hola,
+
+            <span sec:authentication="name"></span>
+
+        </span>
+
+        <!-- CERRAR SESION -->
+
+        <form sec:authorize="isAuthenticated()"
+              th:action="@{/logout}"
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i class="bi bi-box-arrow-right"
+                   aria-hidden="true"></i>
+
+                Cerrar sesión
+
+            </button>
+
+        </form>
 
     </nav>
 
-    <!-- FRAGMENTO DE MENSAJES -->
+    <!-- FRAGMENTO MENSAJES -->
 
     <div th:fragment="mensajes">
 
+        <!-- MENSAJE EXITOSO -->
+
         <div th:if="${exito != null}"
-             class="exito"
-             th:text="${exito}">
+             class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"
+               aria-hidden="true"></i>
+
+            <span th:text="${exito}"></span>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+
         </div>
 
+        <!-- MENSAJE DE ERROR -->
+
         <div th:if="${error != null}"
-             class="error"
-             th:text="${error}">
+             class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"
+               aria-hidden="true"></i>
+
+            <span th:text="${error}"></span>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+
         </div>
 
     </div>
 
-    <!-- FRAGMENTO DEL PIE DE PAGINA -->
+    <!-- FRAGMENTO PIE DE PAGINA -->
 
     <footer th:fragment="pie">
 
-        <p>© 2026 Dulce Antojo - Costa Rica</p>
+        <p>
+
+            © 2026 Dulce Antojo - Costa Rica
+
+        </p>
 
         <p>Todos los derechos reservados.</p>
 
     </footer>
-
-</body>
 
 </html>

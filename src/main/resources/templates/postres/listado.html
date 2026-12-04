@@ -1,205 +1,457 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{fragmentos/plantilla :: head('Administración de postres')}">
-</head>
+<head th:replace="~{fragmentos/plantilla :: head('Administrar postres')}"></head>
 
 <body>
 
-    <header th:replace="~{fragmentos/plantilla :: encabezado}">
-    </header>
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
 
-    <nav th:replace="~{fragmentos/plantilla :: menu}">
-    </nav>
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
 
-    <main>
+    <main sec:authorize="hasRole('ADMIN')">
 
-        <h2>Administración de postres</h2>
+        <h2>
+            <i class="bi bi-cake2"></i>
+            Administración de postres
+        </h2>
 
-        <div th:replace="~{fragmentos/plantilla :: mensajes}">
-        </div>
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- FORMULARIO PARA REGISTRAR POSTRES -->
 
         <section class="formulario">
 
-            <h3>Registrar nuevo postre</h3>
+            <h3>
+                <i class="bi bi-plus-circle"></i>
+                Registrar nuevo postre
+            </h3>
 
             <form th:action="@{/postres/guardar}"
                   th:object="${postre}"
                   method="post">
 
-                <label for="nombre">Nombre del postre</label>
+                <div class="row">
 
-                <input type="text"
-                       id="nombre"
-                       th:field="*{nombre}"
-                       required>
+                    <!-- NOMBRE -->
 
-                <label for="categoria">Categoría</label>
+                    <div class="col-md-6">
 
-                <select id="categoria"
-                        th:field="*{categoriaPostre.idCategoria}"
-                        required>
+                        <label for="nombre">
+                            Nombre del postre:
+                        </label>
 
-                    <option value="">
-                        Seleccione una categoría
-                    </option>
+                        <input type="text"
+                               id="nombre"
+                               th:field="*{nombre}"
+                               placeholder="Nombre del postre"
+                               required>
 
-                    <option th:each="categoria : ${categoriasPostre}"
-                            th:value="${categoria.idCategoria}"
-                            th:text="${categoria.nombre}">
-                    </option>
+                    </div>
 
-                </select>
+                    <!-- CATEGORIA -->
 
-                <label for="descripcion">Descripción</label>
+                    <div class="col-md-6">
+
+                        <label for="categoria">
+                            Categoría:
+                        </label>
+
+                        <select id="categoria"
+                                th:field="*{categoriaPostre}"
+                                required>
+
+                            <option value="">
+                                Seleccione una categoría
+                            </option>
+
+                            <option th:each="categoria : ${categoriasPostre}"
+                                    th:value="${categoria.idCategoria}"
+                                    th:text="${categoria.nombre}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- DESCRIPCION -->
+
+                <label for="descripcion">
+                    Descripción:
+                </label>
 
                 <textarea id="descripcion"
                           th:field="*{descripcion}"
-                          rows="3">
+                          rows="3"
+                          placeholder="Descripción del postre">
                 </textarea>
 
-                <label for="precio">Precio (₡)</label>
+                <div class="row">
 
-                <input type="number"
-                       id="precio"
-                       th:field="*{precio}"
-                       min="0"
-                       step="0.01"
-                       required>
+                    <!-- PRECIO -->
 
-                <label for="existencias">Existencias</label>
+                    <div class="col-md-6">
 
-                <input type="number"
-                       id="existencias"
-                       th:field="*{existencias}"
-                       min="0"
-                       step="1"
-                       required>
+                        <label for="precio">
+                            Precio (₡):
+                        </label>
 
-                <div class="checkbox">
+                        <input type="number"
+                               id="precio"
+                               th:field="*{precio}"
+                               min="0"
+                               step="0.01"
+                               required>
 
-                    <label>
-                        <input type="checkbox"
-                               th:field="*{activo}">
+                    </div>
+
+                    <!-- EXISTENCIAS -->
+
+                    <div class="col-md-6">
+
+                        <label for="existencias">
+                            Existencias:
+                        </label>
+
+                        <input type="number"
+                               id="existencias"
+                               th:field="*{existencias}"
+                               min="0"
+                               step="1"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <!-- ESTADO -->
+
+                <div class="form-check mb-3">
+
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="activo"
+                           th:field="*{activo}">
+
+                    <label class="form-check-label"
+                           for="activo">
+
                         Postre activo
+
                     </label>
 
                 </div>
 
-                <button type="submit" class="guardar">
+                <!-- BOTON GUARDAR -->
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    <i class="bi bi-floppy"></i>
+
                     Guardar postre
+
                 </button>
 
             </form>
 
         </section>
 
-        <h3>Postres registrados</h3>
+        <!-- LISTADO DE POSTRES -->
 
-        <p>
-            Total de postres:
-            <strong th:text="${totalPostres}">0</strong>
-        </p>
+        <section class="formulario">
 
-        <div style="overflow-x: auto;">
+            <h3>
 
-            <table>
+                <i class="bi bi-list-ul"></i>
 
-                <thead>
+                Postres registrados
 
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Categoría</th>
-                        <th>Descripción</th>
-                        <th>Precio</th>
-                        <th>Existencias</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
+            </h3>
 
-                </thead>
+            <p>
 
-                <tbody>
+                Total de postres:
 
-                    <tr th:each="producto : ${postres}">
+                <strong th:text="${totalPostres}">0</strong>
 
-                        <td th:text="${producto.idPostre}">
-                        </td>
+            </p>
 
-                        <td th:text="${producto.nombre}">
-                        </td>
+            <!-- SIN REGISTROS -->
 
-                        <td th:text="${producto.categoriaPostre != null
-                                     ? producto.categoriaPostre.nombre
-                                     : 'Sin categoría'}">
-                        </td>
+            <div th:if="${#lists.isEmpty(postres)}"
+                 class="alert alert-info">
 
-                        <td th:text="${producto.descripcion}">
-                        </td>
+                No hay postres registrados.
 
-                        <td th:text="'₡' + ${#numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}">
-                        </td>
+            </div>
 
-                        <td th:text="${producto.existencias}">
-                        </td>
+            <!-- TABLA -->
 
-                        <td>
+            <div th:unless="${#lists.isEmpty(postres)}"
+                 class="table-responsive">
 
-                            <span class="activo"
-                                  th:if="${producto.activo}">
-                                Activo
-                            </span>
+                <table class="table align-middle">
 
-                            <span class="inactivo"
-                                  th:unless="${producto.activo}">
-                                Inactivo
-                            </span>
+                    <thead>
 
-                        </td>
+                        <tr>
 
-                        <td>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Existencias</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
 
-                            <a class="boton editar"
-                               th:href="@{/postres/modificar/{id}(id=${producto.idPostre})}">
-                                Editar
-                            </a>
+                        </tr>
 
-                            <form th:action="@{/postres/eliminar/{id}(id=${producto.idPostre})}"
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="postre : ${postres}">
+
+                            <td th:text="${postre.idPostre}">
+                            </td>
+
+                            <td th:text="${postre.nombre}">
+                            </td>
+
+                            <td th:text="${postre.categoriaPostre.nombre}">
+                            </td>
+
+                            <td th:text="${postre.descripcion}">
+                            </td>
+
+                            <td th:text="${'₡' + #numbers.formatDecimal(postre.precio, 1, 'POINT', 2, 'COMMA')}">
+                            </td>
+
+                            <td th:text="${postre.existencias}">
+                            </td>
+
+                            <!-- ESTADO -->
+
+                            <td>
+
+                                <span th:if="${postre.activo}"
+                                      class="badge text-bg-success">
+
+                                    Activo
+
+                                </span>
+
+                                <span th:unless="${postre.activo}"
+                                      class="badge text-bg-secondary">
+
+                                    Inactivo
+
+                                </span>
+
+                            </td>
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <!-- EDITAR -->
+
+                                    <a th:href="@{/postres/modificar/{id}(id=${postre.idPostre})}"
+                                       class="btn btn-warning btn-sm">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                        Editar
+
+                                    </a>
+
+                                    <!-- ABRIR MODAL -->
+
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            th:attr="data-bs-target=|#modalEliminarPostre${postre.idPostre}|">
+
+                                        <i class="bi bi-trash"></i>
+
+                                        Eliminar
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- MODALES DE ELIMINACION -->
+
+        <div th:each="postre : ${postres}">
+
+            <div class="modal fade"
+                 th:id="|modalEliminarPostre${postre.idPostre}|"
+                 tabindex="-1"
+                 th:attr="aria-labelledby=|tituloModal${postre.idPostre}|"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content">
+
+                        <!-- ENCABEZADO DEL MODAL -->
+
+                        <div class="modal-header">
+
+                            <h5 class="modal-title"
+                                th:id="|tituloModal${postre.idPostre}|">
+
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+
+                                Confirmar eliminación
+
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Cerrar">
+
+                            </button>
+
+                        </div>
+
+                        <!-- CUERPO DEL MODAL -->
+
+                        <div class="modal-body">
+
+                            <div class="text-center mb-3">
+
+                                <i class="bi bi-trash3 text-danger"
+                                   style="font-size: 45px;">
+
+                                </i>
+
+                            </div>
+
+                            <p>
+
+                                ¿Está seguro de que desea eliminar
+                                el siguiente postre?
+
+                            </p>
+
+                            <div class="alert alert-light border">
+
+                                <p class="mb-2">
+
+                                    <strong>Nombre:</strong>
+
+                                    <span th:text="${postre.nombre}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-2">
+
+                                    <strong>Categoría:</strong>
+
+                                    <span th:text="${postre.categoriaPostre.nombre}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-0">
+
+                                    <strong>Precio:</strong>
+
+                                    <span th:text="${'₡' + #numbers.formatDecimal(postre.precio, 1, 'POINT', 2, 'COMMA')}">
+                                    </span>
+
+                                </p>
+
+                            </div>
+
+                            <div class="alert alert-warning mb-0">
+
+                                <i class="bi bi-info-circle"></i>
+
+                                Esta acción no se puede deshacer.
+                                Si el postre está asociado a un pedido,
+                                es posible que no pueda eliminarse.
+
+                            </div>
+
+                        </div>
+
+                        <!-- BOTONES DEL MODAL -->
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Cancelar
+
+                            </button>
+
+                            <form th:action="@{/postres/eliminar/{id}(id=${postre.idPostre})}"
                                   method="post"
-                                  style="display: inline;"
-                                  onsubmit="return confirm('¿Está seguro de eliminar este postre?');">
+                                  class="m-0">
 
                                 <button type="submit"
-                                        class="eliminar">
-                                    Eliminar
+                                        class="btn btn-danger">
+
+                                    <i class="bi bi-trash"></i>
+
+                                    Confirmar eliminación
+
                                 </button>
 
                             </form>
 
-                        </td>
+                        </div>
 
-                    </tr>
+                    </div>
 
-                    <tr th:if="${#lists.isEmpty(postres)}">
+                </div>
 
-                        <td colspan="8">
-                            No hay postres registrados.
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
+            </div>
 
         </div>
 
+        <!-- VOLVER AL INICIO -->
+
+        <a th:href="@{/}"
+           class="btn btn-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Volver al inicio
+
+        </a>
+
     </main>
 
-    <footer th:replace="~{fragmentos/plantilla :: pie}">
-    </footer>
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
 
 </body>
 

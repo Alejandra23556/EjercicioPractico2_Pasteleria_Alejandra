@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragmentos/plantilla :: head('Mi carrito')}"></head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+
+    <main sec:authorize="hasRole('CLIENTE')">
+
+        <h2>Mi carrito de compras</h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- ERRORES DEL CARRITO -->
+
+        <div class="error"
+             th:if="${errorCarrito != null}"
+             th:text="${errorCarrito}">
+        </div>
+
+        <div class="error"
+             th:if="${errorConfiguracion != null}"
+             th:text="${errorConfiguracion}">
+        </div>
+
+        <!-- CARRITO VACIO -->
+
+        <div th:if="${carritoVacio}"
+             class="formulario"
+             style="text-align: center; padding: 40px;">
+
+            <h3>Tu carrito está vacío</h3>
+
+            <p>
+                Explora nuestro catálogo y agrega
+                tus postres favoritos.
+            </p>
+
+            <a th:href="@{/postres/catalogo}"
+               class="boton guardar">
+
+                Ver catálogo
+
+            </a>
+
+        </div>
+
+        <!-- CARRITO CON PRODUCTOS -->
+
+        <div th:unless="${carritoVacio}">
+
+            <p>
+                Total de unidades:
+                <strong th:text="${cantidadTotal}">0</strong>
+            </p>
+
+            <div style="overflow-x: auto;">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Postre</th>
+                            <th>Precio unitario</th>
+                            <th>Existencias</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                            <th>Acciones</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="item : ${items}">
+
+                            <!-- INFORMACION DEL POSTRE -->
+
+                            <td>
+
+                                <strong th:text="${item.nombre}">
+                                </strong>
+
+                                <p th:text="${item.descripcion}"
+                                   style="font-size: 13px;">
+                                </p>
+
+                            </td>
+
+                            <!-- PRECIO UNITARIO -->
+
+                            <td th:text="${'₡' + #numbers.formatDecimal(item.precio, 1, 'POINT', 2, 'COMMA')}">
+                            </td>
+
+                            <!-- EXISTENCIAS -->
+
+                            <td th:text="${item.existencias}">
+                            </td>
+
+                            <!-- ACTUALIZAR CANTIDAD -->
+
+                            <td>
+
+                                <form th:action="@{/carrito/actualizar/{id}(id=${item.idPostre})}"
+                                      method="post"
+                                      style="display: flex;
+                                             align-items: center;
+                                             gap: 5px;">
+
+                                    <input type="number"
+                                           name="cantidad"
+                                           th:value="${item.cantidad}"
+                                           min="1"
+                                           th:max="${item.existencias}"
+                                           required
+                                           style="width: 75px;
+                                                  margin: 0;">
+
+                                    <button type="submit"
+                                            class="boton editar">
+
+                                        Actualizar
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                            <!-- SUBTOTAL -->
+
+                            <td>
+
+                                <strong th:text="${'₡' + #numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">
+                                </strong>
+
+                            </td>
+
+                            <!-- ELIMINAR PRODUCTO -->
+
+                            <td>
+
+                                <form th:action="@{/carrito/eliminar/{id}(id=${item.idPostre})}"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="boton eliminar">
+
+                                        Eliminar
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- ACCIONES DEL CARRITO -->
+
+            <div style="display: flex;
+                        justify-content: space-between;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                        margin: 20px 0;">
+
+                <a th:href="@{/postres/catalogo}"
+                   class="boton cancelar">
+
+                    Seguir comprando
+
+                </a>
+
+                <button type="button"
+                        class="boton eliminar"
+                        onclick="document.getElementById('vaciarCarrito').showModal()">
+
+                    Vaciar carrito
+
+                </button>
+
+            </div>
+
+            <!-- CONFIRMACION PARA VACIAR CARRITO -->
+
+            <dialog id="vaciarCarrito"
+                    style="border: none;
+                           border-radius: 12px;
+                           padding: 30px;
+                           max-width: 400px;">
+
+                <h3>Vaciar carrito</h3>
+
+                <p>
+                    ¿Está seguro de eliminar todos
+                    los productos del carrito?
+                </p>
+
+                <div style="display: flex;
+                            justify-content: flex-end;
+                            gap: 10px;">
+
+                    <button type="button"
+                            class="boton cancelar"
+                            onclick="this.closest('dialog').close()">
+
+                        Cancelar
+
+                    </button>
+
+                    <form th:action="@{/carrito/vaciar}"
+                          method="post">
+
+                        <button type="submit"
+                                class="boton eliminar">
+
+                            Confirmar
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </dialog>
+
+            <!-- RESUMEN DEL PEDIDO -->
+
+            <div class="formulario"
+                 style="max-width: 450px;
+                        margin: 30px 0 30px auto;">
+
+                <h3>Resumen del pedido</h3>
+
+                <!-- SUBTOTAL -->
+
+                <div style="display: flex;
+                            justify-content: space-between;">
+
+                    <p>Subtotal:</p>
+
+                    <p th:text="${'₡' + #numbers.formatDecimal(subtotal, 1, 'POINT', 2, 'COMMA')}">
+                    </p>
+
+                </div>
+
+                <!-- IMPUESTO -->
+
+                <div style="display: flex;
+                            justify-content: space-between;">
+
+                    <p th:text="${'IVA (' + porcentajeIva + '%):'}">
+                    </p>
+
+                    <p th:text="${'₡' + #numbers.formatDecimal(impuesto, 1, 'POINT', 2, 'COMMA')}">
+                    </p>
+
+                </div>
+
+                <!-- COSTO DE ENVIO -->
+
+                <div style="display: flex;
+                            justify-content: space-between;">
+
+                    <p>Costo de envío:</p>
+
+                    <p th:text="${'₡' + #numbers.formatDecimal(envio, 1, 'POINT', 2, 'COMMA')}">
+                    </p>
+
+                </div>
+
+                <hr>
+
+                <!-- TOTAL -->
+
+                <div style="display: flex;
+                            justify-content: space-between;
+                            align-items: center;">
+
+                    <h3>Total:</h3>
+
+                    <h3 th:text="${'₡' + #numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}"
+                        style="color: #388e3c;">
+                    </h3>
+
+                </div>
+
+                <!-- CONFIRMAR PEDIDO -->
+
+                <form th:action="@{/carrito/confirmar}"
+                      method="post"
+                      onsubmit="this.querySelector('button').disabled = true;">
+
+                    <button type="submit"
+                            class="boton guardar"
+                            th:disabled="${!carritoValido or carritoVacio}"
+                            style="width: 100%;">
+
+                        Confirmar pedido
+
+                    </button>
+
+                </form>
+
+                <p style="font-size: 13px;
+                          text-align: center;
+                          color: #757575;">
+
+                    Al confirmar el pedido se registrará tu compra
+                    y se actualizarán las existencias.
+
+                </p>
+
+                <!-- ERROR DE VALIDACION -->
+
+                <p th:unless="${carritoValido}"
+                   class="error">
+
+                    Corrija los problemas del carrito
+                    antes de confirmar el pedido.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+
+</body>
+
+</html>

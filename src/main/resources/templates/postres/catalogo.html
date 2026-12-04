@@ -1,73 +1,88 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{fragmentos/plantilla :: head('Catálogo')}">
-</head>
+<head th:replace="~{fragmentos/plantilla :: head('Catálogo de postres')}"></head>
 
 <body>
 
-    <header th:replace="~{fragmentos/plantilla :: encabezado}">
-    </header>
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
 
-    <nav th:replace="~{fragmentos/plantilla :: menu}">
-    </nav>
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
 
     <main>
 
         <h2>Catálogo de postres</h2>
 
-        <div th:replace="~{fragmentos/plantilla :: mensajes}">
-        </div>
+        <p style="text-align: center;">
+            Descubre nuestros deliciosos postres
+            y encuentra tu favorito.
+        </p>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
 
         <!-- FILTROS DE BUSQUEDA -->
 
-        <section class="formulario">
+        <div class="formulario">
 
-            <h3>Filtros de búsqueda</h3>
+            <h3>Buscar postres</h3>
 
             <form th:action="@{/postres/catalogo}"
                   method="get">
 
-                <label for="nombre">
-                    Nombre del postre
-                </label>
-
-                <input type="text"
-                       id="nombre"
-                       name="nombre"
-                       th:value="${nombre}"
-                       placeholder="Buscar por nombre...">
-
-                <label for="idCategoria">
-                    Categoría
-                </label>
-
-                <select id="idCategoria"
-                        name="idCategoria">
-
-                    <option value="">
-                        Todas las categorías
-                    </option>
-
-                    <option th:each="categoria : ${categoriasPostre}"
-                            th:value="${categoria.idCategoria}"
-                            th:text="${categoria.nombre}"
-                            th:selected="${idCategoria != null
-                            and idCategoria == categoria.idCategoria}">
-                    </option>
-
-                </select>
-
                 <div style="display: grid;
                             grid-template-columns:
-                            repeat(auto-fit, minmax(200px, 1fr));
-                            gap: 20px;">
+                            repeat(auto-fit, minmax(180px, 1fr));
+                            gap: 15px;">
+
+                    <!-- BUSCAR POR NOMBRE -->
+
+                    <div>
+
+                        <label for="nombre">
+                            Nombre del postre
+                        </label>
+
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               th:value="${nombre}"
+                               placeholder="Buscar postre">
+
+                    </div>
+
+                    <!-- BUSCAR POR CATEGORIA -->
+
+                    <div>
+
+                        <label for="idCategoria">
+                            Categoría
+                        </label>
+
+                        <select id="idCategoria"
+                                name="idCategoria">
+
+                            <option value="">
+                                Todas las categorías
+                            </option>
+
+                            <option th:each="categoria : ${categoriasPostre}"
+                                    th:value="${categoria.idCategoria}"
+                                    th:text="${categoria.nombre}"
+                                    th:selected="${idCategoria == categoria.idCategoria}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- PRECIO MINIMO -->
 
                     <div>
 
                         <label for="precioMin">
-                            Precio mínimo (₡)
+                            Precio mínimo
                         </label>
 
                         <input type="number"
@@ -80,10 +95,12 @@
 
                     </div>
 
+                    <!-- PRECIO MAXIMO -->
+
                     <div>
 
                         <label for="precioMax">
-                            Precio máximo (₡)
+                            Precio máximo
                         </label>
 
                         <input type="number"
@@ -92,37 +109,58 @@
                                th:value="${precioMax}"
                                min="0"
                                step="0.01"
-                               placeholder="Sin límite">
+                               placeholder="20000">
 
                     </div>
 
                 </div>
 
-                <button type="submit"
-                        class="guardar">
-                    Buscar
-                </button>
+                <div style="display: flex;
+                            flex-wrap: wrap;
+                            gap: 10px;
+                            margin-top: 15px;">
 
-                <a class="boton cancelar"
-                   th:href="@{/postres/catalogo}">
-                    Limpiar filtros
-                </a>
+                    <button type="submit"
+                            class="boton guardar">
+                        Buscar
+                    </button>
+
+                    <a th:href="@{/postres/catalogo}"
+                       class="boton cancelar">
+                        Limpiar filtros
+                    </a>
+
+                </div>
 
             </form>
 
-        </section>
+        </div>
 
-        <!-- CONTADOR DE RESULTADOS -->
+        <!-- TOTAL DE RESULTADOS -->
 
-        <h3 style="margin-top: 30px;">
+        <div style="display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin: 20px 0;">
 
-            Postres encontrados:
+            <p>
+                Postres encontrados:
+                <strong th:text="${totalPostres}">0</strong>
+            </p>
 
-            <span th:text="${totalPostres}">0</span>
+            <a sec:authorize="hasRole('CLIENTE')"
+               th:href="@{/carrito/listado}"
+               class="boton guardar">
 
-        </h3>
+                Ver mi carrito
 
-        <!-- MENSAJE SIN RESULTADOS -->
+            </a>
+
+        </div>
+
+        <!-- SIN RESULTADOS -->
 
         <div th:if="${#lists.isEmpty(postres)}"
              class="formulario"
@@ -131,81 +169,158 @@
             <h3>No se encontraron postres</h3>
 
             <p>
-                Intenta modificar los filtros de búsqueda.
+                Intenta cambiar los filtros de búsqueda.
             </p>
 
-            <a class="boton cancelar"
-               th:href="@{/postres/catalogo}">
+            <a th:href="@{/postres/catalogo}"
+               class="boton cancelar">
+
                 Ver todos los postres
+
             </a>
 
         </div>
 
         <!-- TARJETAS DE POSTRES -->
 
-        <section style="display: grid;
-                        grid-template-columns:
-                        repeat(auto-fit, minmax(250px, 1fr));
-                        gap: 20px;">
+        <div style="display: grid;
+                    grid-template-columns:
+                    repeat(auto-fit, minmax(250px, 1fr));
+                    gap: 20px;">
 
             <article th:each="postre : ${postres}"
                      style="background: white;
-                            padding: 20px;
                             border-radius: 12px;
-                            box-shadow: 0 3px 8px
-                            rgba(0,0,0,0.10);">
+                            padding: 20px;
+                            box-shadow: 0 3px 8px rgba(0,0,0,0.10);
+                            display: flex;
+                            flex-direction: column;">
 
-                <h3 th:text="${postre.nombre}">
-                    Nombre del postre
+                <!-- NOMBRE -->
+
+                <h3 th:text="${postre.nombre}"
+                    style="margin-top: 0;">
                 </h3>
 
-                <p>
-                    <strong>Categoría:</strong>
+                <!-- CATEGORIA -->
 
-                    <span th:text="${postre.categoriaPostre.nombre}">
-                        Categoría
-                    </span>
-                </p>
+                <div>
 
-                <p th:text="${postre.descripcion}">
-                    Descripción del postre
-                </p>
-
-                <h3 style="color: #388e3c;">
-
-                    ₡<span th:text="${#numbers.formatDecimal(
-                            postre.precio, 1, 'POINT', 2, 'COMMA')}">
-                        0,00
+                    <span th:text="${postre.categoriaPostre.nombre}"
+                          style="display: inline-block;
+                                 background: #e8a0a6;
+                                 color: #5d4037;
+                                 padding: 5px 10px;
+                                 border-radius: 5px;
+                                 font-size: 13px;">
                     </span>
 
+                </div>
+
+                <!-- DESCRIPCION -->
+
+                <p th:text="${postre.descripcion}"
+                   style="flex-grow: 1;">
+                </p>
+
+                <!-- PRECIO -->
+
+                <h3 th:text="${'₡' + #numbers.formatDecimal(postre.precio, 1, 'POINT', 2, 'COMMA')}"
+                    style="color: #388e3c;">
                 </h3>
 
-                <p>
-                    <strong>Existencias:</strong>
+                <!-- EXISTENCIAS -->
 
-                    <span th:text="${postre.existencias}">
-                        0
-                    </span>
+                <p>
+
+                    Existencias:
+
+                    <strong th:text="${postre.existencias}">
+                    </strong>
+
                 </p>
+
+                <!-- DISPONIBILIDAD -->
 
                 <p th:if="${postre.existencias > 0}"
                    class="activo">
+
                     Disponible
+
                 </p>
 
-                <p th:if="${postre.existencias <= 0}"
+                <p th:unless="${postre.existencias > 0}"
                    class="inactivo">
+
                     Agotado
+
                 </p>
+
+                <!-- AGREGAR AL CARRITO -->
+
+                <div sec:authorize="hasRole('CLIENTE')">
+
+                    <form th:if="${postre.existencias > 0}"
+                          th:action="@{/carrito/agregar/{id}(id=${postre.idPostre})}"
+                          method="post">
+
+                        <label>
+                            Cantidad
+                        </label>
+
+                        <input type="number"
+                               name="cantidad"
+                               value="1"
+                               min="1"
+                               th:max="${postre.existencias}"
+                               required>
+
+                        <button type="submit"
+                                class="boton guardar"
+                                style="width: 100%;">
+
+                            Agregar al carrito
+
+                        </button>
+
+                    </form>
+
+                    <button th:unless="${postre.existencias > 0}"
+                            type="button"
+                            disabled
+                            style="width: 100%;
+                                   background: #bdbdbd;
+                                   cursor: not-allowed;">
+
+                        Sin existencias
+
+                    </button>
+
+                </div>
+
+                <!-- VISITANTES SIN SESION -->
+
+                <div sec:authorize="isAnonymous()"
+                     th:if="${postre.existencias > 0}">
+
+                    <a th:href="@{/login}"
+                       class="boton guardar"
+                       style="display: block;
+                              text-align: center;">
+
+                        Iniciar sesión para comprar
+
+                    </a>
+
+                </div>
 
             </article>
 
-        </section>
+        </div>
 
     </main>
 
-    <footer th:replace="~{fragmentos/plantilla :: pie}">
-    </footer>
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
 
 </body>
 

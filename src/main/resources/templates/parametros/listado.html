@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragmentos/plantilla :: head('Administrar parámetros')}"></head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+
+    <main sec:authorize="hasRole('ADMIN')">
+
+        <h2>
+
+            <i class="bi bi-gear"></i>
+
+            Administración de parámetros
+
+        </h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- INFORMACION GENERAL -->
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-info-circle-fill"></i>
+
+            Los parámetros permiten configurar el funcionamiento
+            del sistema sin modificar el código fuente.
+
+            Los cambios en el IVA y el costo de envío se
+            utilizarán al calcular los nuevos pedidos.
+
+        </div>
+
+        <!-- LISTADO DE PARAMETROS -->
+
+        <section class="formulario">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3 mb-3">
+
+                <h3 class="mb-0">
+
+                    <i class="bi bi-list-ul"></i>
+
+                    Parámetros registrados
+
+                </h3>
+
+                <a th:href="@{/parametros/nuevo}"
+                   class="btn btn-success">
+
+                    <i class="bi bi-plus-circle"></i>
+
+                    Nuevo parámetro
+
+                </a>
+
+            </div>
+
+            <p>
+
+                Total de parámetros:
+
+                <strong th:text="${#lists.size(parametros)}">
+                    0
+                </strong>
+
+            </p>
+
+            <!-- SIN REGISTROS -->
+
+            <div th:if="${#lists.isEmpty(parametros)}"
+                 class="alert alert-warning">
+
+                No hay parámetros registrados.
+
+            </div>
+
+            <!-- TABLA DE PARAMETROS -->
+
+            <div th:unless="${#lists.isEmpty(parametros)}"
+                 class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Clave</th>
+                            <th>Valor</th>
+                            <th>Descripción</th>
+                            <th>Tipo</th>
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="parametro : ${parametros}"
+                            th:with="esencial=${parametro.clave == 'IVA_PORCENTAJE' or parametro.clave == 'COSTO_ENVIO'}">
+
+                            <!-- ID -->
+
+                            <td th:text="${parametro.idParametro}">
+                            </td>
+
+                            <!-- CLAVE -->
+
+                            <td>
+
+                                <strong th:text="${parametro.clave}">
+                                </strong>
+
+                            </td>
+
+                            <!-- VALOR -->
+
+                            <td>
+
+                                <span th:if="${parametro.clave == 'IVA_PORCENTAJE'}"
+                                      th:text="${parametro.valor + '%'}">
+                                </span>
+
+                                <span th:if="${parametro.clave == 'COSTO_ENVIO'}"
+                                      th:text="${'₡' + parametro.valor}">
+                                </span>
+
+                                <span th:unless="${esencial}"
+                                      th:text="${parametro.valor}">
+                                </span>
+
+                            </td>
+
+                            <!-- DESCRIPCION -->
+
+                            <td th:text="${parametro.descripcion}">
+                            </td>
+
+                            <!-- TIPO DE PARAMETRO -->
+
+                            <td>
+
+                                <span th:if="${esencial}"
+                                      class="badge text-bg-primary">
+
+                                    <i class="bi bi-shield-lock"></i>
+
+                                    Esencial
+
+                                </span>
+
+                                <span th:unless="${esencial}"
+                                      class="badge text-bg-secondary">
+
+                                    General
+
+                                </span>
+
+                            </td>
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <!-- EDITAR -->
+
+                                    <a th:href="@{/parametros/modificar/{id}(id=${parametro.idParametro})}"
+                                       class="btn btn-warning btn-sm">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                        Editar
+
+                                    </a>
+
+                                    <!-- ELIMINAR PARAMETRO GENERAL -->
+
+                                    <button th:unless="${esencial}"
+                                            type="button"
+                                            class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            th:attr="data-bs-target=|#modalEliminarParametro${parametro.idParametro}|">
+
+                                        <i class="bi bi-trash"></i>
+
+                                        Eliminar
+
+                                    </button>
+
+                                    <!-- PARAMETRO PROTEGIDO -->
+
+                                    <span th:if="${esencial}"
+                                          class="text-secondary small align-self-center">
+
+                                        <i class="bi bi-lock-fill"></i>
+
+                                        Protegido
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- MODALES DE ELIMINACION -->
+
+        <div th:each="parametro : ${parametros}">
+
+            <div th:unless="${parametro.clave == 'IVA_PORCENTAJE' or parametro.clave == 'COSTO_ENVIO'}"
+                 class="modal fade"
+                 th:id="|modalEliminarParametro${parametro.idParametro}|"
+                 tabindex="-1"
+                 th:attr="aria-labelledby=|tituloModalParametro${parametro.idParametro}|"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content">
+
+                        <!-- ENCABEZADO DEL MODAL -->
+
+                        <div class="modal-header">
+
+                            <h5 class="modal-title"
+                                th:id="|tituloModalParametro${parametro.idParametro}|">
+
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+
+                                Confirmar eliminación
+
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Cerrar">
+                            </button>
+
+                        </div>
+
+                        <!-- CUERPO DEL MODAL -->
+
+                        <div class="modal-body">
+
+                            <div class="text-center mb-3">
+
+                                <i class="bi bi-trash3 text-danger"
+                                   style="font-size: 45px;">
+                                </i>
+
+                            </div>
+
+                            <p>
+
+                                ¿Está seguro de que desea eliminar
+                                el siguiente parámetro?
+
+                            </p>
+
+                            <!-- INFORMACION DEL PARAMETRO -->
+
+                            <div class="alert alert-light border">
+
+                                <p class="mb-2">
+
+                                    <strong>ID:</strong>
+
+                                    <span th:text="${parametro.idParametro}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-2">
+
+                                    <strong>Clave:</strong>
+
+                                    <span th:text="${parametro.clave}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-2">
+
+                                    <strong>Valor:</strong>
+
+                                    <span th:text="${parametro.valor}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-0">
+
+                                    <strong>Descripción:</strong>
+
+                                    <span th:text="${parametro.descripcion}">
+                                    </span>
+
+                                </p>
+
+                            </div>
+
+                            <!-- ADVERTENCIA -->
+
+                            <div class="alert alert-warning mb-0">
+
+                                <i class="bi bi-info-circle"></i>
+
+                                Esta acción no se puede deshacer.
+
+                                El parámetro será eliminado
+                                permanentemente del sistema.
+
+                            </div>
+
+                        </div>
+
+                        <!-- BOTONES DEL MODAL -->
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Cancelar
+
+                            </button>
+
+                            <form th:action="@{/parametros/eliminar/{id}(id=${parametro.idParametro})}"
+                                  method="post"
+                                  class="m-0">
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+
+                                    <i class="bi bi-trash"></i>
+
+                                    Confirmar eliminación
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INFORMACION DE PARAMETROS ESENCIALES -->
+
+        <section class="formulario">
+
+            <h3>
+
+                <i class="bi bi-shield-check"></i>
+
+                Parámetros esenciales del sistema
+
+            </h3>
+
+            <div class="row g-3 mt-2">
+
+                <!-- IVA -->
+
+                <div class="col-md-6">
+
+                    <div class="card h-100">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+
+                                <i class="bi bi-percent"></i>
+
+                                IVA_PORCENTAJE
+
+                            </h5>
+
+                            <p class="card-text">
+
+                                Define el porcentaje de impuesto
+                                aplicado al subtotal del carrito.
+
+                            </p>
+
+                            <p class="mb-0">
+
+                                <strong>Valor permitido:</strong>
+
+                                Entre 0 y 100.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- COSTO DE ENVIO -->
+
+                <div class="col-md-6">
+
+                    <div class="card h-100">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+
+                                <i class="bi bi-truck"></i>
+
+                                COSTO_ENVIO
+
+                            </h5>
+
+                            <p class="card-text">
+
+                                Define el monto de envío aplicado
+                                a los pedidos realizados.
+
+                            </p>
+
+                            <p class="mb-0">
+
+                                <strong>Valor permitido:</strong>
+
+                                Mayor o igual a cero.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning mt-3 mb-0">
+
+                <i class="bi bi-lock-fill"></i>
+
+                Los parámetros esenciales pueden modificarse,
+                pero no eliminarse ni cambiar su clave.
+
+            </div>
+
+        </section>
+
+        <!-- VOLVER AL INICIO -->
+
+        <a th:href="@{/}"
+           class="btn btn-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Volver al inicio
+
+        </a>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+
+</body>
+
+</html>

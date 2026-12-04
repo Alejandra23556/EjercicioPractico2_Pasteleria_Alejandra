@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragmentos/plantilla :: head('Detalle del pedido')}"></head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+
+    <main sec:authorize="hasRole('CLIENTE')">
+
+        <h2>Detalle del pedido</h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- INFORMACION DEL PEDIDO -->
+
+        <div class="formulario">
+
+            <h3 th:text="${'Pedido #' + pedido.idPedido}">
+            </h3>
+
+            <p>
+
+                <strong>Fecha:</strong>
+
+                <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}">
+                </span>
+
+            </p>
+
+            <p>
+
+                <strong>Cliente:</strong>
+
+                <span th:text="${#authentication.name}">
+                </span>
+
+            </p>
+
+            <p>
+
+                <strong>Estado:</strong>
+
+                <span th:if="${pedido.estado.name() == 'Activo'}"
+                      style="background: #fff3cd;
+                             color: #856404;
+                             padding: 6px 10px;
+                             border-radius: 5px;">
+
+                    Activo
+
+                </span>
+
+                <span th:if="${pedido.estado.name() == 'Pagado'}"
+                      style="background: #d4edda;
+                             color: #155724;
+                             padding: 6px 10px;
+                             border-radius: 5px;">
+
+                    Pagado
+
+                </span>
+
+                <span th:if="${pedido.estado.name() == 'Anulado'}"
+                      style="background: #f8d7da;
+                             color: #721c24;
+                             padding: 6px 10px;
+                             border-radius: 5px;">
+
+                    Anulado
+
+                </span>
+
+            </p>
+
+        </div>
+
+        <!-- PRODUCTOS DEL PEDIDO -->
+
+        <h3>Productos comprados</h3>
+
+        <div style="overflow-x: auto;">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Postre</th>
+                        <th>Cantidad</th>
+                        <th>Precio unitario</th>
+                        <th>Subtotal</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="detalle : ${pedido.detalles}">
+
+                        <!-- NOMBRE DEL POSTRE -->
+
+                        <td th:text="${detalle.postre.nombre}">
+                        </td>
+
+                        <!-- CANTIDAD COMPRADA -->
+
+                        <td th:text="${detalle.cantidad}">
+                        </td>
+
+                        <!-- PRECIO HISTORICO -->
+
+                        <td th:text="${'₡' + #numbers.formatDecimal(detalle.precioHistorico, 1, 'POINT', 2, 'COMMA')}">
+                        </td>
+
+                        <!-- SUBTOTAL DEL PRODUCTO -->
+
+                        <td>
+
+                            <strong th:text="${'₡' + #numbers.formatDecimal(detalle.precioHistorico * detalle.cantidad, 1, 'POINT', 2, 'COMMA')}">
+                            </strong>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- RESUMEN DEL PEDIDO -->
+
+        <div class="formulario"
+             style="max-width: 450px;
+                    margin: 30px 0 30px auto;">
+
+            <h3>Resumen del pedido</h3>
+
+            <!-- SUBTOTAL -->
+
+            <div style="display: flex;
+                        justify-content: space-between;">
+
+                <p>Subtotal:</p>
+
+                <p th:text="${'₡' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">
+                </p>
+
+            </div>
+
+            <!-- IMPUESTO -->
+
+            <div style="display: flex;
+                        justify-content: space-between;">
+
+                <p>Impuesto:</p>
+
+                <p th:text="${'₡' + #numbers.formatDecimal(pedido.impuesto, 1, 'POINT', 2, 'COMMA')}">
+                </p>
+
+            </div>
+
+            <!-- ENVIO -->
+
+            <div style="display: flex;
+                        justify-content: space-between;">
+
+                <p>Costo de envío:</p>
+
+                <p th:text="${'₡' + #numbers.formatDecimal(pedido.envio, 1, 'POINT', 2, 'COMMA')}">
+                </p>
+
+            </div>
+
+            <hr>
+
+            <!-- TOTAL -->
+
+            <div style="display: flex;
+                        justify-content: space-between;
+                        align-items: center;">
+
+                <h3>Total:</h3>
+
+                <h3 th:text="${'₡' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}"
+                    style="color: #388e3c;">
+                </h3>
+
+            </div>
+
+        </div>
+
+        <!-- AGRADECIMIENTO -->
+
+        <div class="formulario"
+             style="text-align: center;">
+
+            <h3>¡Gracias por elegir Dulce Antojo!</h3>
+
+            <p>
+                Esperamos que disfrutes nuestros deliciosos postres.
+            </p>
+
+        </div>
+
+        <!-- BOTONES DE NAVEGACION -->
+
+        <div style="display: flex;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-top: 25px;">
+
+            <a th:href="@{/pedidos/mis-pedidos}"
+               class="boton cancelar">
+
+                Volver a mis pedidos
+
+            </a>
+
+            <button type="button"
+                    class="boton editar"
+                    onclick="window.print()">
+
+                Imprimir comprobante
+
+            </button>
+
+            <a th:href="@{/postres/catalogo}"
+               class="boton guardar">
+
+                Seguir comprando
+
+            </a>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+
+</body>
+
+</html>

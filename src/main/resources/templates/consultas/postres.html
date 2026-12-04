@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragmentos/plantilla :: head('Consultas de postres')}"></head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+
+    <main>
+
+        <h2>Consultas de postres</h2>
+
+        <p style="text-align: center;">
+
+            Encuentra tus postres favoritos utilizando
+            nuestras opciones de consulta.
+
+        </p>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- CONSULTA 1: CONSULTA DERIVADA -->
+
+        <section class="formulario"
+                 style="margin-bottom: 30px;">
+
+            <h3>Consulta 1: Postres por categoría</h3>
+
+            <p>
+
+                Consulta los postres activos de una categoría,
+                ordenados alfabéticamente por nombre.
+
+            </p>
+
+            <p style="color: #757575; font-size: 13px;">
+
+                Tecnología: consulta derivada de Spring Data JPA.
+
+            </p>
+
+            <!-- FORMULARIO POR CATEGORIA -->
+
+            <form th:action="@{/consultas/postres}"
+                  method="get">
+
+                <input type="hidden"
+                       name="consulta"
+                       value="categoria">
+
+                <label for="idCategoria">
+
+                    Seleccione una categoría:
+
+                </label>
+
+                <select id="idCategoria"
+                        name="idCategoria"
+                        required>
+
+                    <option value="">
+
+                        Seleccione una categoría
+
+                    </option>
+
+                    <option th:each="categoria : ${categoriasPostre}"
+                            th:value="${categoria.idCategoria}"
+                            th:text="${categoria.nombre}"
+                            th:selected="${categoria.idCategoria == idCategoria}">
+
+                    </option>
+
+                </select>
+
+                <button type="submit"
+                        class="boton guardar">
+
+                    Consultar categoría
+
+                </button>
+
+                <a th:href="@{/consultas/postres}"
+                   class="boton cancelar">
+
+                    Limpiar
+
+                </a>
+
+            </form>
+
+            <!-- ERROR DE CATEGORIA -->
+
+            <div th:if="${errorCategoria != null}"
+                 th:text="${errorCategoria}"
+                 class="error"
+                 style="margin-top: 15px;">
+
+            </div>
+
+            <!-- RESULTADOS POR CATEGORIA -->
+
+            <div th:if="${consultaCategoriaRealizada and errorCategoria == null}"
+                 style="margin-top: 25px;">
+
+                <h4>Resultados de la consulta</h4>
+
+                <p>
+
+                    Total de postres encontrados:
+
+                    <strong th:text="${totalCategoria}">0</strong>
+
+                </p>
+
+                <!-- SIN RESULTADOS -->
+
+                <p th:if="${#lists.isEmpty(resultadosCategoria)}">
+
+                    No se encontraron postres activos
+                    para la categoría seleccionada.
+
+                </p>
+
+                <!-- TABLA DE RESULTADOS -->
+
+                <div th:unless="${#lists.isEmpty(resultadosCategoria)}"
+                     style="overflow-x: auto;">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Postre</th>
+                                <th>Categoría</th>
+                                <th>Descripción</th>
+                                <th>Precio</th>
+                                <th>Existencias</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="postre : ${resultadosCategoria}">
+
+                                <td th:text="${postre.idPostre}">
+                                </td>
+
+                                <td th:text="${postre.nombre}">
+                                </td>
+
+                                <td th:text="${postre.categoriaPostre.nombre}">
+                                </td>
+
+                                <td th:text="${postre.descripcion}">
+                                </td>
+
+                                <td th:text="${'₡' + #numbers.formatDecimal(postre.precio, 1, 'POINT', 2, 'COMMA')}">
+                                </td>
+
+                                <td th:text="${postre.existencias}">
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CONSULTA 2: JPQL -->
+
+        <section class="formulario"
+                 style="margin-bottom: 30px;">
+
+            <h3>Consulta 2: Postres por rango de precios</h3>
+
+            <p>
+
+                Busca postres activos y con existencias
+                disponibles dentro de un rango de precios.
+
+            </p>
+
+            <p style="color: #757575; font-size: 13px;">
+
+                Tecnología: consulta personalizada JPQL.
+
+            </p>
+
+            <!-- FORMULARIO POR PRECIO -->
+
+            <form th:action="@{/consultas/postres}"
+                  method="get">
+
+                <input type="hidden"
+                       name="consulta"
+                       value="precio">
+
+                <div style="display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                            gap: 20px;">
+
+                    <div>
+
+                        <label for="precioMin">
+
+                            Precio mínimo (₡):
+
+                        </label>
+
+                        <input type="number"
+                               id="precioMin"
+                               name="precioMin"
+                               th:value="${precioMin}"
+                               min="0"
+                               step="0.01"
+                               placeholder="Ejemplo: 2000"
+                               required>
+
+                    </div>
+
+                    <div>
+
+                        <label for="precioMax">
+
+                            Precio máximo (₡):
+
+                        </label>
+
+                        <input type="number"
+                               id="precioMax"
+                               name="precioMax"
+                               th:value="${precioMax}"
+                               min="0"
+                               step="0.01"
+                               placeholder="Ejemplo: 10000"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="boton guardar">
+
+                    Consultar precios
+
+                </button>
+
+                <a th:href="@{/consultas/postres}"
+                   class="boton cancelar">
+
+                    Limpiar
+
+                </a>
+
+            </form>
+
+            <!-- ERROR DE PRECIOS -->
+
+            <div th:if="${errorPrecio != null}"
+                 th:text="${errorPrecio}"
+                 class="error"
+                 style="margin-top: 15px;">
+
+            </div>
+
+            <!-- RESULTADOS POR PRECIO -->
+
+            <div th:if="${consultaPrecioRealizada and errorPrecio == null}"
+                 style="margin-top: 25px;">
+
+                <h4>Resultados de la consulta</h4>
+
+                <p>
+
+                    Total de postres encontrados:
+
+                    <strong th:text="${totalPrecio}">0</strong>
+
+                </p>
+
+                <!-- SIN RESULTADOS -->
+
+                <p th:if="${#lists.isEmpty(resultadosPrecio)}">
+
+                    No se encontraron postres disponibles
+                    dentro del rango de precios indicado.
+
+                </p>
+
+                <!-- TABLA DE RESULTADOS -->
+
+                <div th:unless="${#lists.isEmpty(resultadosPrecio)}"
+                     style="overflow-x: auto;">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Postre</th>
+                                <th>Categoría</th>
+                                <th>Descripción</th>
+                                <th>Precio</th>
+                                <th>Existencias</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="postre : ${resultadosPrecio}">
+
+                                <td th:text="${postre.idPostre}">
+                                </td>
+
+                                <td th:text="${postre.nombre}">
+                                </td>
+
+                                <td th:text="${postre.categoriaPostre.nombre}">
+                                </td>
+
+                                <td th:text="${postre.descripcion}">
+                                </td>
+
+                                <td th:text="${'₡' + #numbers.formatDecimal(postre.precio, 1, 'POINT', 2, 'COMMA')}">
+                                </td>
+
+                                <td th:text="${postre.existencias}">
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CONSULTA 3: SQL NATIVO -->
+
+        <section class="formulario"
+                 sec:authorize="hasRole('ADMIN')"
+                 style="margin-bottom: 30px;">
+
+            <h3>Consulta 3: Reporte de ventas por postre</h3>
+
+            <p>
+
+                Consulta las unidades registradas por postre
+                y el monto acumulado de los pedidos.
+
+            </p>
+
+            <p style="color: #757575; font-size: 13px;">
+
+                Tecnología: consulta SQL nativa con
+                JOIN, SUM y GROUP BY.
+
+            </p>
+
+            <p style="color: #b7791f;">
+
+                <strong>
+
+                    Consulta exclusiva para administradores.
+
+                </strong>
+
+            </p>
+
+            <!-- FORMULARIO DEL REPORTE -->
+
+            <form th:action="@{/consultas/reporte}"
+                  method="get">
+
+                <button type="submit"
+                        class="boton editar">
+
+                    Generar reporte de ventas
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- NAVEGACION -->
+
+        <div style="display: flex;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 10px;">
+
+            <a th:href="@{/}"
+               class="boton cancelar">
+
+                Volver al inicio
+
+            </a>
+
+            <a th:href="@{/postres/catalogo}"
+               class="boton guardar">
+
+                Ver catálogo
+
+            </a>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+
+</body>
+
+</html>

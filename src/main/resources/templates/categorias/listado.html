@@ -1,150 +1,420 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{fragmentos/plantilla :: head('Administración de categorías')}">
-</head>
+<head th:replace="~{fragmentos/plantilla :: head('Administrar categorías')}"></head>
 
 <body>
 
-    <header th:replace="~{fragmentos/plantilla :: encabezado}">
-    </header>
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
 
-    <nav th:replace="~{fragmentos/plantilla :: menu}">
-    </nav>
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
 
-    <main>
+    <main sec:authorize="hasRole('ADMIN')">
 
-        <h2>Administración de categorías</h2>
+        <h2>
 
-        <div th:replace="~{fragmentos/plantilla :: mensajes}">
-        </div>
+            <i class="bi bi-tags"></i>
+
+            Administración de categorías
+
+        </h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- FORMULARIO DE REGISTRO -->
 
         <section class="formulario">
 
-            <h3>Registrar nueva categoría</h3>
+            <h3>
+
+                <i class="bi bi-plus-circle"></i>
+
+                Registrar nueva categoría
+
+            </h3>
 
             <form th:action="@{/categorias/guardar}"
-                  th:object="${categoriaPostre}"
                   method="post">
 
+                <!-- NOMBRE -->
+
                 <label for="nombre">
-                    Nombre de la categoría
+
+                    Nombre de la categoría:
+
                 </label>
 
                 <input type="text"
                        id="nombre"
-                       th:field="*{nombre}"
-                       maxlength="60"
+                       name="nombre"
+                       placeholder="Ejemplo: Tortas"
                        required>
 
-                <div class="checkbox">
+                <!-- DESCRIPCION -->
 
-                    <label>
-                        <input type="checkbox"
-                               th:field="*{activo}">
+                <label for="descripcion">
+
+                    Descripción:
+
+                </label>
+
+                <textarea id="descripcion"
+                          name="descripcion"
+                          rows="3"
+                          placeholder="Descripción de la categoría"></textarea>
+
+                <!-- ESTADO -->
+
+                <div class="form-check mb-3">
+
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="activo"
+                           name="activo"
+                           value="true"
+                           checked>
+
+                    <input type="hidden"
+                           name="_activo"
+                           value="on">
+
+                    <label class="form-check-label"
+                           for="activo">
+
                         Categoría activa
+
                     </label>
 
                 </div>
 
-                <button type="submit" class="guardar">
+                <!-- BOTON GUARDAR -->
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    <i class="bi bi-floppy"></i>
+
                     Guardar categoría
+
                 </button>
 
             </form>
 
         </section>
 
-        <h3>Categorías registradas</h3>
+        <!-- LISTADO DE CATEGORIAS -->
 
-        <p>
-            Total de categorías:
-            <strong th:text="${totalCategoriasPostre}">
-                0
-            </strong>
-        </p>
+        <section class="formulario">
 
-        <div style="overflow-x: auto;">
+            <h3>
 
-            <table>
+                <i class="bi bi-list-ul"></i>
 
-                <thead>
+                Categorías registradas
 
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
+            </h3>
 
-                </thead>
+            <p>
 
-                <tbody>
+                Total de categorías:
 
-                    <tr th:each="categoria : ${categoriasPostre}">
+                <strong th:text="${#lists.size(categoriasPostre)}">
+                    0
+                </strong>
 
-                        <td th:text="${categoria.idCategoria}">
-                        </td>
+            </p>
 
-                        <td th:text="${categoria.nombre}">
-                        </td>
+            <!-- SIN REGISTROS -->
 
-                        <td>
+            <div th:if="${#lists.isEmpty(categoriasPostre)}"
+                 class="alert alert-info">
 
-                            <span class="activo"
-                                  th:if="${categoria.activo}">
-                                Activa
-                            </span>
+                No hay categorías registradas.
 
-                            <span class="inactivo"
-                                  th:unless="${categoria.activo}">
-                                Inactiva
-                            </span>
+            </div>
 
-                        </td>
+            <!-- TABLA DE CATEGORIAS -->
 
-                        <td>
+            <div th:unless="${#lists.isEmpty(categoriasPostre)}"
+                 class="table-responsive">
 
-                            <a class="boton editar"
-                               th:href="@{/categorias/modificar/{id}(id=${categoria.idCategoria})}">
-                                Editar
-                            </a>
+                <table class="table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="categoria : ${categoriasPostre}">
+
+                            <!-- ID -->
+
+                            <td th:text="${categoria.idCategoria}">
+                            </td>
+
+                            <!-- NOMBRE -->
+
+                            <td th:text="${categoria.nombre}">
+                            </td>
+
+                            <!-- DESCRIPCION -->
+
+                            <td th:text="${categoria.descripcion}">
+                            </td>
+
+                            <!-- ESTADO -->
+
+                            <td>
+
+                                <span th:if="${categoria.activo}"
+                                      class="badge text-bg-success">
+
+                                    Activa
+
+                                </span>
+
+                                <span th:unless="${categoria.activo}"
+                                      class="badge text-bg-secondary">
+
+                                    Inactiva
+
+                                </span>
+
+                            </td>
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <!-- EDITAR -->
+
+                                    <a th:href="@{/categorias/modificar/{id}(id=${categoria.idCategoria})}"
+                                       class="btn btn-warning btn-sm">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                        Editar
+
+                                    </a>
+
+                                    <!-- ABRIR MODAL -->
+
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            th:attr="data-bs-target=|#modalEliminarCategoria${categoria.idCategoria}|">
+
+                                        <i class="bi bi-trash"></i>
+
+                                        Eliminar
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- MODALES DE ELIMINACION -->
+
+        <div th:each="categoria : ${categoriasPostre}">
+
+            <div class="modal fade"
+                 th:id="|modalEliminarCategoria${categoria.idCategoria}|"
+                 tabindex="-1"
+                 th:attr="aria-labelledby=|tituloModalCategoria${categoria.idCategoria}|"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content">
+
+                        <!-- ENCABEZADO -->
+
+                        <div class="modal-header">
+
+                            <h5 class="modal-title"
+                                th:id="|tituloModalCategoria${categoria.idCategoria}|">
+
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+
+                                Confirmar eliminación
+
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Cerrar">
+                            </button>
+
+                        </div>
+
+                        <!-- CUERPO -->
+
+                        <div class="modal-body">
+
+                            <div class="text-center mb-3">
+
+                                <i class="bi bi-trash3 text-danger"
+                                   style="font-size: 45px;">
+                                </i>
+
+                            </div>
+
+                            <p>
+
+                                ¿Está seguro de que desea eliminar
+                                la siguiente categoría?
+
+                            </p>
+
+                            <!-- INFORMACION DE LA CATEGORIA -->
+
+                            <div class="alert alert-light border">
+
+                                <p class="mb-2">
+
+                                    <strong>ID:</strong>
+
+                                    <span th:text="${categoria.idCategoria}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-2">
+
+                                    <strong>Nombre:</strong>
+
+                                    <span th:text="${categoria.nombre}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-2">
+
+                                    <strong>Descripción:</strong>
+
+                                    <span th:text="${categoria.descripcion}">
+                                    </span>
+
+                                </p>
+
+                                <p class="mb-0">
+
+                                    <strong>Estado:</strong>
+
+                                    <span th:if="${categoria.activo}"
+                                          class="text-success">
+
+                                        Activa
+
+                                    </span>
+
+                                    <span th:unless="${categoria.activo}"
+                                          class="text-danger">
+
+                                        Inactiva
+
+                                    </span>
+
+                                </p>
+
+                            </div>
+
+                            <!-- ADVERTENCIA -->
+
+                            <div class="alert alert-warning mb-0">
+
+                                <i class="bi bi-info-circle"></i>
+
+                                Esta acción no se puede deshacer.
+
+                                Si existen postres asociados a esta
+                                categoría, es posible que no pueda
+                                eliminarse.
+
+                            </div>
+
+                        </div>
+
+                        <!-- BOTONES DEL MODAL -->
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Cancelar
+
+                            </button>
 
                             <form th:action="@{/categorias/eliminar/{id}(id=${categoria.idCategoria})}"
                                   method="post"
-                                  style="display: inline;"
-                                  onsubmit="return confirm('¿Desea eliminar esta categoría?');">
+                                  class="m-0">
 
                                 <button type="submit"
-                                        class="eliminar">
-                                    Eliminar
+                                        class="btn btn-danger">
+
+                                    <i class="bi bi-trash"></i>
+
+                                    Confirmar eliminación
+
                                 </button>
 
                             </form>
 
-                        </td>
+                        </div>
 
-                    </tr>
+                    </div>
 
-                    <tr th:if="${#lists.isEmpty(categoriasPostre)}">
+                </div>
 
-                        <td colspan="4">
-                            No hay categorías registradas.
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
+            </div>
 
         </div>
 
+        <!-- VOLVER AL INICIO -->
+
+        <a th:href="@{/}"
+           class="btn btn-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Volver al inicio
+
+        </a>
+
     </main>
 
-    <footer th:replace="~{fragmentos/plantilla :: pie}">
-    </footer>
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
 
 </body>
 

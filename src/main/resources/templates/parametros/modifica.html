@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragmentos/plantilla :: head('Formulario de parámetro')}"></head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+
+    <main sec:authorize="hasRole('ADMIN')">
+
+        <div class="formulario"
+             style="max-width: 600px; margin: 20px auto;">
+
+            <h2 th:text="${parametro.idParametro == null
+                          ? 'Nuevo parámetro'
+                          : 'Modificar parámetro'}">
+            </h2>
+
+            <form th:action="@{/parametros/guardar}"
+                  th:object="${parametro}"
+                  method="post">
+
+                <input type="hidden"
+                       th:field="*{idParametro}">
+
+                <!-- ERRORES GENERALES -->
+
+                <div class="error"
+                     th:if="${#fields.hasGlobalErrors()}">
+
+                    <p th:each="err : ${#fields.globalErrors()}"
+                       th:text="${err}">
+                    </p>
+
+                </div>
+
+                <!-- CLAVE DEL PARAMETRO -->
+
+                <label for="clave">
+                    Clave del parámetro
+                </label>
+
+                <input type="text"
+                       id="clave"
+                       th:field="*{clave}"
+                       maxlength="40"
+                       placeholder="Ejemplo: IVA_PORCENTAJE"
+                       th:readonly="${parametro.idParametro != null
+                                     and (parametro.clave == 'IVA_PORCENTAJE'
+                                     or parametro.clave == 'COSTO_ENVIO')}"
+                       required>
+
+                <div class="error"
+                     th:if="${#fields.hasErrors('clave')}"
+                     th:errors="*{clave}">
+                </div>
+
+                <p th:if="${parametro.idParametro != null
+                           and (parametro.clave == 'IVA_PORCENTAJE'
+                           or parametro.clave == 'COSTO_ENVIO')}"
+                   style="font-size: 13px; color: #757575;">
+
+                    Este parámetro es esencial para el sistema.
+                    Su clave no puede modificarse.
+
+                </p>
+
+                <!-- VALOR DEL PARAMETRO -->
+
+                <label for="valor">
+                    Valor
+                </label>
+
+                <input type="text"
+                       id="valor"
+                       th:field="*{valor}"
+                       maxlength="60"
+                       placeholder="Ingrese el valor"
+                       required>
+
+                <div class="error"
+                     th:if="${#fields.hasErrors('valor')}"
+                     th:errors="*{valor}">
+                </div>
+
+                <!-- INFORMACION SOBRE EL IVA -->
+
+                <div th:if="${parametro.clave == 'IVA_PORCENTAJE'}"
+                     style="background: #fff3cd;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin: 15px 0;">
+
+                    <strong>Porcentaje de IVA</strong>
+
+                    <p>
+                        Ingrese un número entre 0 y 100,
+                        sin incluir el símbolo de porcentaje.
+                    </p>
+
+                    <p>Ejemplo: 13</p>
+
+                </div>
+
+                <!-- INFORMACION SOBRE EL ENVIO -->
+
+                <div th:if="${parametro.clave == 'COSTO_ENVIO'}"
+                     style="background: #fff3cd;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin: 15px 0;">
+
+                    <strong>Costo de envío</strong>
+
+                    <p>
+                        Ingrese el monto en colones,
+                        sin incluir el símbolo de moneda.
+                    </p>
+
+                    <p>Ejemplo: 2000</p>
+
+                </div>
+
+                <!-- DESCRIPCION -->
+
+                <label for="descripcion">
+                    Descripción
+                </label>
+
+                <textarea id="descripcion"
+                          th:field="*{descripcion}"
+                          maxlength="120"
+                          rows="4"
+                          placeholder="Describa la función del parámetro">
+                </textarea>
+
+                <div class="error"
+                     th:if="${#fields.hasErrors('descripcion')}"
+                     th:errors="*{descripcion}">
+                </div>
+
+                <!-- BOTONES -->
+
+                <div style="display: flex;
+                            justify-content: space-between;
+                            gap: 10px;
+                            margin-top: 25px;">
+
+                    <a th:href="@{/parametros/listado}"
+                       class="boton cancelar">
+                        Cancelar
+                    </a>
+
+                    <button type="submit"
+                            class="boton guardar">
+                        Guardar parámetro
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+
+</body>
+
+</html>
