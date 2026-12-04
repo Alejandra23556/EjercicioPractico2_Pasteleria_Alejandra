@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/plantilla :: head('Administración de postres')}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}">
+    </header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}">
+    </nav>
+
+    <main>
+
+        <h2>Administración de postres</h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}">
+        </div>
+
+        <section class="formulario">
+
+            <h3>Registrar nuevo postre</h3>
+
+            <form th:action="@{/postres/guardar}"
+                  th:object="${postre}"
+                  method="post">
+
+                <label for="nombre">Nombre del postre</label>
+
+                <input type="text"
+                       id="nombre"
+                       th:field="*{nombre}"
+                       required>
+
+                <label for="categoria">Categoría</label>
+
+                <select id="categoria"
+                        th:field="*{categoriaPostre.idCategoria}"
+                        required>
+
+                    <option value="">
+                        Seleccione una categoría
+                    </option>
+
+                    <option th:each="categoria : ${categoriasPostre}"
+                            th:value="${categoria.idCategoria}"
+                            th:text="${categoria.nombre}">
+                    </option>
+
+                </select>
+
+                <label for="descripcion">Descripción</label>
+
+                <textarea id="descripcion"
+                          th:field="*{descripcion}"
+                          rows="3">
+                </textarea>
+
+                <label for="precio">Precio (₡)</label>
+
+                <input type="number"
+                       id="precio"
+                       th:field="*{precio}"
+                       min="0"
+                       step="0.01"
+                       required>
+
+                <label for="existencias">Existencias</label>
+
+                <input type="number"
+                       id="existencias"
+                       th:field="*{existencias}"
+                       min="0"
+                       step="1"
+                       required>
+
+                <div class="checkbox">
+
+                    <label>
+                        <input type="checkbox"
+                               th:field="*{activo}">
+                        Postre activo
+                    </label>
+
+                </div>
+
+                <button type="submit" class="guardar">
+                    Guardar postre
+                </button>
+
+            </form>
+
+        </section>
+
+        <h3>Postres registrados</h3>
+
+        <p>
+            Total de postres:
+            <strong th:text="${totalPostres}">0</strong>
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Existencias</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="producto : ${postres}">
+
+                        <td th:text="${producto.idPostre}">
+                        </td>
+
+                        <td th:text="${producto.nombre}">
+                        </td>
+
+                        <td th:text="${producto.categoriaPostre != null
+                                     ? producto.categoriaPostre.nombre
+                                     : 'Sin categoría'}">
+                        </td>
+
+                        <td th:text="${producto.descripcion}">
+                        </td>
+
+                        <td th:text="'₡' + ${#numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}">
+                        </td>
+
+                        <td th:text="${producto.existencias}">
+                        </td>
+
+                        <td>
+
+                            <span class="activo"
+                                  th:if="${producto.activo}">
+                                Activo
+                            </span>
+
+                            <span class="inactivo"
+                                  th:unless="${producto.activo}">
+                                Inactivo
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a class="boton editar"
+                               th:href="@{/postres/modificar/{id}(id=${producto.idPostre})}">
+                                Editar
+                            </a>
+
+                            <form th:action="@{/postres/eliminar/{id}(id=${producto.idPostre})}"
+                                  method="post"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('¿Está seguro de eliminar este postre?');">
+
+                                <button type="submit"
+                                        class="eliminar">
+                                    Eliminar
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(postres)}">
+
+                        <td colspan="8">
+                            No hay postres registrados.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}">
+    </footer>
+
+</body>
+
+</html>

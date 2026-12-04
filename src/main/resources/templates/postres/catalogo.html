@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/plantilla :: head('Catálogo')}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}">
+    </header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}">
+    </nav>
+
+    <main>
+
+        <h2>Catálogo de postres</h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}">
+        </div>
+
+        <!-- FILTROS DE BUSQUEDA -->
+
+        <section class="formulario">
+
+            <h3>Filtros de búsqueda</h3>
+
+            <form th:action="@{/postres/catalogo}"
+                  method="get">
+
+                <label for="nombre">
+                    Nombre del postre
+                </label>
+
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       th:value="${nombre}"
+                       placeholder="Buscar por nombre...">
+
+                <label for="idCategoria">
+                    Categoría
+                </label>
+
+                <select id="idCategoria"
+                        name="idCategoria">
+
+                    <option value="">
+                        Todas las categorías
+                    </option>
+
+                    <option th:each="categoria : ${categoriasPostre}"
+                            th:value="${categoria.idCategoria}"
+                            th:text="${categoria.nombre}"
+                            th:selected="${idCategoria != null
+                            and idCategoria == categoria.idCategoria}">
+                    </option>
+
+                </select>
+
+                <div style="display: grid;
+                            grid-template-columns:
+                            repeat(auto-fit, minmax(200px, 1fr));
+                            gap: 20px;">
+
+                    <div>
+
+                        <label for="precioMin">
+                            Precio mínimo (₡)
+                        </label>
+
+                        <input type="number"
+                               id="precioMin"
+                               name="precioMin"
+                               th:value="${precioMin}"
+                               min="0"
+                               step="0.01"
+                               placeholder="0">
+
+                    </div>
+
+                    <div>
+
+                        <label for="precioMax">
+                            Precio máximo (₡)
+                        </label>
+
+                        <input type="number"
+                               id="precioMax"
+                               name="precioMax"
+                               th:value="${precioMax}"
+                               min="0"
+                               step="0.01"
+                               placeholder="Sin límite">
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="guardar">
+                    Buscar
+                </button>
+
+                <a class="boton cancelar"
+                   th:href="@{/postres/catalogo}">
+                    Limpiar filtros
+                </a>
+
+            </form>
+
+        </section>
+
+        <!-- CONTADOR DE RESULTADOS -->
+
+        <h3 style="margin-top: 30px;">
+
+            Postres encontrados:
+
+            <span th:text="${totalPostres}">0</span>
+
+        </h3>
+
+        <!-- MENSAJE SIN RESULTADOS -->
+
+        <div th:if="${#lists.isEmpty(postres)}"
+             class="formulario"
+             style="text-align: center;">
+
+            <h3>No se encontraron postres</h3>
+
+            <p>
+                Intenta modificar los filtros de búsqueda.
+            </p>
+
+            <a class="boton cancelar"
+               th:href="@{/postres/catalogo}">
+                Ver todos los postres
+            </a>
+
+        </div>
+
+        <!-- TARJETAS DE POSTRES -->
+
+        <section style="display: grid;
+                        grid-template-columns:
+                        repeat(auto-fit, minmax(250px, 1fr));
+                        gap: 20px;">
+
+            <article th:each="postre : ${postres}"
+                     style="background: white;
+                            padding: 20px;
+                            border-radius: 12px;
+                            box-shadow: 0 3px 8px
+                            rgba(0,0,0,0.10);">
+
+                <h3 th:text="${postre.nombre}">
+                    Nombre del postre
+                </h3>
+
+                <p>
+                    <strong>Categoría:</strong>
+
+                    <span th:text="${postre.categoriaPostre.nombre}">
+                        Categoría
+                    </span>
+                </p>
+
+                <p th:text="${postre.descripcion}">
+                    Descripción del postre
+                </p>
+
+                <h3 style="color: #388e3c;">
+
+                    ₡<span th:text="${#numbers.formatDecimal(
+                            postre.precio, 1, 'POINT', 2, 'COMMA')}">
+                        0,00
+                    </span>
+
+                </h3>
+
+                <p>
+                    <strong>Existencias:</strong>
+
+                    <span th:text="${postre.existencias}">
+                        0
+                    </span>
+                </p>
+
+                <p th:if="${postre.existencias > 0}"
+                   class="activo">
+                    Disponible
+                </p>
+
+                <p th:if="${postre.existencias <= 0}"
+                   class="inactivo">
+                    Agotado
+                </p>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}">
+    </footer>
+
+</body>
+
+</html>

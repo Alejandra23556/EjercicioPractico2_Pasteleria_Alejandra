@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo} + ' - Dulce Antojo'">
+        Dulce Antojo
+    </title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #fff5ee;
+            color: #5d4037;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ENCABEZADO */
+
+        header {
+            background-color: #e8a0a6;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        header p {
+            margin: 10px 0 0;
+        }
+
+        /* MENU DE NAVEGACION */
+
+        nav {
+            background-color: #5d4037;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 15px;
+            gap: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        nav a:hover {
+            background-color: #e8a0a6;
+            color: #5d4037;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+
+        main {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* FORMULARIOS */
+
+        .formulario {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.10);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #e8a0a6;
+            border-color: #e8a0a6;
+        }
+
+        .checkbox {
+            margin-bottom: 20px;
+        }
+
+        .checkbox input {
+            margin-right: 8px;
+        }
+
+        /* BOTONES */
+
+        button,
+        .boton {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        button:hover,
+        .boton:hover {
+            opacity: 0.85;
+        }
+
+        .guardar {
+            background-color: #388e3c;
+        }
+
+        .editar {
+            background-color: #b7791f;
+        }
+
+        .eliminar {
+            background-color: #c62828;
+        }
+
+        .cancelar {
+            background-color: #757575;
+        }
+
+        /* TABLAS */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        th {
+            background-color: #5d4037;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        tbody tr:hover {
+            background-color: #fff0f3;
+        }
+
+        td form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        /* ESTADOS */
+
+        .activo {
+            color: #388e3c;
+            font-weight: bold;
+        }
+
+        .inactivo {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        /* MENSAJES */
+
+        .exito {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        /* PIE DE PAGINA */
+
+        footer {
+            background-color: #e8a0a6;
+            text-align: center;
+            padding: 20px;
+            margin-top: auto;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        /* DISPOSITIVOS MOVILES */
+
+        @media (max-width: 600px) {
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            nav {
+                gap: 5px;
+            }
+
+            nav a {
+                font-size: 13px;
+            }
+
+            main {
+                width: 95%;
+                padding: 10px;
+            }
+
+            .formulario {
+                padding: 15px;
+            }
+
+            th,
+            td {
+                padding: 8px;
+                font-size: 13px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- FRAGMENTO DEL ENCABEZADO -->
+
+    <header th:fragment="encabezado">
+
+        <h1>Dulce Antojo</h1>
+
+        <p>Endulzamos tus mejores momentos</p>
+
+    </header>
+
+    <!-- FRAGMENTO DEL MENU -->
+
+    <nav th:fragment="menu">
+
+        <a th:href="@{/}">
+            Inicio
+        </a>
+
+        <a th:href="@{/postres/catalogo}">
+            Catálogo
+        </a>
+
+        <a th:href="@{/postres/listado}">
+            Administrar postres
+        </a>
+
+        <a th:href="@{/categorias/listado}">
+            Administrar categorías
+        </a>
+
+        <a th:href="@{/reportes/ventas}">
+            Reportes
+        </a>
+
+    </nav>
+
+    <!-- FRAGMENTO DE MENSAJES -->
+
+    <div th:fragment="mensajes">
+
+        <div th:if="${exito != null}"
+             class="exito"
+             th:text="${exito}">
+        </div>
+
+        <div th:if="${error != null}"
+             class="error"
+             th:text="${error}">
+        </div>
+
+    </div>
+
+    <!-- FRAGMENTO DEL PIE DE PAGINA -->
+
+    <footer th:fragment="pie">
+
+        <p>© 2026 Dulce Antojo - Costa Rica</p>
+
+        <p>Todos los derechos reservados.</p>
+
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/plantilla :: head('Modificar categoría')}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}">
+    </header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}">
+    </nav>
+
+    <main style="max-width: 700px;">
+
+        <h2>Modificar categoría</h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}">
+        </div>
+
+        <section class="formulario">
+
+            <form th:action="@{/categorias/guardar}"
+                  th:object="${categoriaPostre}"
+                  method="post">
+
+                <input type="hidden"
+                       th:field="*{idCategoria}">
+
+                <label for="nombre">
+                    Nombre de la categoría
+                </label>
+
+                <input type="text"
+                       id="nombre"
+                       th:field="*{nombre}"
+                       maxlength="60"
+                       required>
+
+                <div class="checkbox">
+
+                    <label>
+                        <input type="checkbox"
+                               th:field="*{activo}">
+                        Categoría activa
+                    </label>
+
+                </div>
+
+                <button type="submit"
+                        class="guardar">
+                    Guardar cambios
+                </button>
+
+                <a class="boton cancelar"
+                   th:href="@{/categorias/listado}">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}">
+    </footer>
+
+</body>
+
+</html>

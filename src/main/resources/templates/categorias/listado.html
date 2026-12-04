@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/plantilla :: head('Administración de categorías')}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}">
+    </header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}">
+    </nav>
+
+    <main>
+
+        <h2>Administración de categorías</h2>
+
+        <div th:replace="~{fragmentos/plantilla :: mensajes}">
+        </div>
+
+        <section class="formulario">
+
+            <h3>Registrar nueva categoría</h3>
+
+            <form th:action="@{/categorias/guardar}"
+                  th:object="${categoriaPostre}"
+                  method="post">
+
+                <label for="nombre">
+                    Nombre de la categoría
+                </label>
+
+                <input type="text"
+                       id="nombre"
+                       th:field="*{nombre}"
+                       maxlength="60"
+                       required>
+
+                <div class="checkbox">
+
+                    <label>
+                        <input type="checkbox"
+                               th:field="*{activo}">
+                        Categoría activa
+                    </label>
+
+                </div>
+
+                <button type="submit" class="guardar">
+                    Guardar categoría
+                </button>
+
+            </form>
+
+        </section>
+
+        <h3>Categorías registradas</h3>
+
+        <p>
+            Total de categorías:
+            <strong th:text="${totalCategoriasPostre}">
+                0
+            </strong>
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="categoria : ${categoriasPostre}">
+
+                        <td th:text="${categoria.idCategoria}">
+                        </td>
+
+                        <td th:text="${categoria.nombre}">
+                        </td>
+
+                        <td>
+
+                            <span class="activo"
+                                  th:if="${categoria.activo}">
+                                Activa
+                            </span>
+
+                            <span class="inactivo"
+                                  th:unless="${categoria.activo}">
+                                Inactiva
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a class="boton editar"
+                               th:href="@{/categorias/modificar/{id}(id=${categoria.idCategoria})}">
+                                Editar
+                            </a>
+
+                            <form th:action="@{/categorias/eliminar/{id}(id=${categoria.idCategoria})}"
+                                  method="post"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('¿Desea eliminar esta categoría?');">
+
+                                <button type="submit"
+                                        class="eliminar">
+                                    Eliminar
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(categoriasPostre)}">
+
+                        <td colspan="4">
+                            No hay categorías registradas.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}">
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/plantilla :: head('Inicio')}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragmentos/plantilla :: encabezado}">
+    </header>
+
+    <nav th:replace="~{fragmentos/plantilla :: menu}">
+    </nav>
+
+    <main>
+
+        <section style="text-align: center; padding: 60px 20px;">
+
+            <h1>Bienvenidos a Dulce Antojo</h1>
+
+            <p>
+                Descubre nuestros deliciosos postres
+                preparados especialmente para ti.
+            </p>
+
+            <a class="boton"
+               style="background-color: #5d4037; margin-top: 20px;"
+               th:href="@{/postres/catalogo}">
+                Ver catálogo
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragmentos/plantilla :: pie}">
+    </footer>
+
+</body>
+
+</html>
